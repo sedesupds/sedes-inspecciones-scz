@@ -192,35 +192,99 @@
       color: #FFFFFF;
     }
 
+    @page {
+      size: legal portrait;
+      margin: 3.5mm 6mm;
+    }
+
     @media print {
-      @page {
-        size: letter portrait;
-        margin: 6mm 8mm;
-      }
+      html,
       body {
         background: #FFFFFF !important;
         color: #000000 !important;
         margin: 0 !important;
         padding: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+        width: 100% !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
+      header,
+      nav,
+      #alerts-banner,
       .no-print {
         display: none !important;
+      }
+      main {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
       body.printing-report #view-preview { display: none !important; }
       body.printing-report #view-reports { display: block !important; padding: 0 !important; margin: 0 !important; }
       body:not(.printing-report) #view-preview { display: block !important; padding: 0 !important; margin: 0 !important; }
       body:not(.printing-report) #view-reports { display: none !important; }
-      #report-print-sheet { display: block !important; box-shadow: none !important; padding: 0 !important; max-width: 100% !important; }
+      /* Eliminate Tailwind space-y-4 top margin left behind by hidden .no-print toolbar */
+      #view-preview > *,
+      #view-preview > :not([hidden]) ~ :not([hidden]),
+      #view-reports > * {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #report-print-sheet {
+        display: block !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
       .official-sheet {
         box-shadow: none !important;
+        border: none !important;
         border-radius: 0 !important;
         padding: 0 !important;
+        margin: 0 !important;
         max-width: 100% !important;
         width: 100% !important;
-        font-size: 9.8px !important;
-        line-height: 1.22 !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+        font-size: 9.2px !important;
+        line-height: 1.18 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .official-sheet table {
+        margin-top: 0 !important;
+        margin-bottom: 2px !important;
+      }
+      .official-sheet th,
+      .official-sheet td {
+        padding: 2.2px 4px !important;
+      }
+      .official-sheet .sec-title {
+        font-size: 9.1px !important;
+        margin: 4.5px 0 2px 0 !important;
+      }
+      .official-sheet img {
+        max-height: 44px !important;
+      }
+      body.print-compact-letter .official-sheet {
+        font-size: 8.3px !important;
+        line-height: 1.13 !important;
+      }
+      body.print-compact-letter .official-sheet th,
+      body.print-compact-letter .official-sheet td {
+        padding: 1.6px 3px !important;
+      }
+      body.print-compact-letter .official-sheet .sec-title {
+        font-size: 8.2px !important;
+        margin: 3px 0 1.5px 0 !important;
+      }
+      body.print-compact-letter .official-sheet img {
+        max-height: 36px !important;
       }
       .print-page-break {
         page-break-before: always;
@@ -674,6 +738,10 @@
             <input type="checkbox" id="toggle-print-photos" checked class="rounded text-[#00733A]" />
             <span>Incluir anexo fotográfico GPS/SHA-256</span>
           </label>
+          <select id="print-page-size" class="px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold" title="Tamaño de hoja para imprimir">
+            <option value="legal" selected>Oficio / Legal (1 hoja)</option>
+            <option value="letter">Carta compacta (1 hoja)</option>
+          </select>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" id="btn-calendar-reminder" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
@@ -848,6 +916,12 @@
             </button>
             <button type="button" id="btn-pull-sheets" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 hover:opacity-90 text-white text-xs font-semibold flex items-center gap-1.5 transition">
               <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i> Traer de Sheets
+            </button>
+            <button type="button" id="btn-test-drive" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="activity" class="w-3.5 h-3.5"></i> Probar Conexión (Diagnóstico)
+            </button>
+            <button type="button" id="btn-resync-all" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/40 text-[#00733A] dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Reenviar todas las actas
             </button>
           </div>
           <div class="pt-2 border-t border-slate-200/80 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2">
@@ -2487,7 +2561,7 @@ function saveBase64PhotoToDrive_(folder, filename, dataUrl) {
 
 function saveOfficialPdfToDrive_(folder, filename, htmlBody) {
   if (!htmlBody) return "";
-  var fullHtml = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>@page{size:letter;margin:11mm;}body{font-family:Arial,Helvetica,sans-serif;font-size:9.8px;line-height:1.3;color:#111827;margin:0;}table{width:100%;border-collapse:collapse;margin-bottom:4px;}th,td{border:1px solid #1F2937;padding:3.5px 5px;vertical-align:top;}.sec-title{font-weight:800;font-size:9.8px;text-transform:uppercase;color:#00542A;margin:7px 0 3px;letter-spacing:0.2px;}.sec-title-red{color:#B91C1C;}.official-box-check{display:inline-block;width:10px;height:10px;line-height:10px;border:1px solid #111827;text-align:center;font-size:8px;font-weight:700;margin-right:3px;}.official-box-check.checked{background:#00733A;color:#fff;border-color:#00733A;}.official-infrac-check{display:inline-block;width:14px;height:14px;line-height:14px;border:1px solid #111827;text-align:center;font-size:10px;font-weight:700;}.official-infrac-check.checked{background:#B91C1C;color:#fff;border-color:#B91C1C;}img{max-width:100%;}</style></head><body>' + htmlBody + '</body></html>';
+  var fullHtml = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>@page{size:legal portrait;margin:4.5mm 6mm;}html,body{font-family:Arial,Helvetica,sans-serif;font-size:9px;line-height:1.18;color:#111827;margin:0;padding:0;}table{width:100%;border-collapse:collapse;margin-bottom:2.5px;}th,td{border:1px solid #1F2937;padding:2px 3.5px;vertical-align:top;}.sec-title{font-weight:800;font-size:9px;text-transform:uppercase;color:#00542A;margin:4px 0 2px;letter-spacing:0.2px;}.sec-title-red{color:#B91C1C;}.official-box-check{display:inline-block;width:10px;height:10px;line-height:10px;border:1px solid #111827;text-align:center;font-size:8px;font-weight:700;margin-right:3px;}.official-box-check.checked{background:#00733A;color:#fff;border-color:#00733A;}.official-infrac-check{display:inline-block;width:14px;height:14px;line-height:14px;border:1px solid #111827;text-align:center;font-size:10px;font-weight:700;}.official-infrac-check.checked{background:#B91C1C;color:#fff;border-color:#B91C1C;}img{max-width:100%;}</style></head><body>' + htmlBody + '</body></html>';
   var pdfBlob = Utilities.newBlob(fullHtml, "text/html", "acta.html").getAs("application/pdf").setName(filename);
   var pdfFile = folder.createFile(pdfBlob);
   return pdfFile.getUrl();
@@ -2514,9 +2588,10 @@ function getGestionYMes_(fechaStr) {
 }
 
 function doPost(e) {
+  try {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheets()[0];
-  var payload = JSON.parse(e.postData.contents);
+  var payload = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : "{}");
   var rootFolder = getOrCreateFolder_(DriveApp.getRootFolder(), CARPETA_RAIZ_DRIVE);
 
   // Guardar Informe Ejecutivo PDF con gráficos en Gestion_YYYY / Informes_Ejecutivos
@@ -2585,7 +2660,19 @@ function doPost(e) {
       pdfUrl, photoUrls.join(" | "), r.observacionesGenerales || ""
     ]);
   });
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: rows.length })).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify({
+    ok: true,
+    count: rows.length,
+    rootFolderName: CARPETA_RAIZ_DRIVE,
+    rootFolderUrl: rootFolder.getUrl(),
+    sheetUrl: ss.getUrl()
+  })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: false,
+      error: (err && err.message) ? err.message : String(err)
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
 }
 
 function doGet() {
@@ -2641,20 +2728,92 @@ function revisarPlazosDiarios() {
   }
 }`;
 
-    async function syncToGoogleSheets() {
-      const url = (settings.webhookUrl || document.getElementById("sync-webhook-url").value).trim();
+    function setSyncStatus(msg, tone = "ok") {
       const statusEl = document.getElementById("sync-status-msg");
+      if (!statusEl) return;
+      statusEl.className = "text-xs font-medium rounded-xl p-2.5 border leading-relaxed " + (
+        tone === "error"
+          ? "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800"
+          : tone === "info"
+            ? "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800"
+            : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800"
+      );
+      statusEl.innerHTML = msg;
+    }
+
+    function validateAppsScriptUrl(url) {
       if (!url || !url.startsWith("https://")) {
-        showToast("Ingresá una URL HTTPS válida de Google Apps Script.", "error");
+        return "Ingresá una URL HTTPS válida que empiece con https://script.google.com/macros/s/...";
+      }
+      if (!url.includes("script.google.com/macros/s/")) {
+        return "La URL no parece ser de una Aplicación web de Google Apps Script (debe incluir script.google.com/macros/s/...).";
+      }
+      if (!url.endsWith("/exec")) {
+        return "La URL debe terminar en /exec (no /dev ni /edit). Copiala desde Implementar -> Administrar implementaciones.";
+      }
+      return "";
+    }
+
+    async function testDriveConnection() {
+      const url = (document.getElementById("sync-webhook-url").value || settings.webhookUrl || "").trim();
+      const errUrl = validateAppsScriptUrl(url);
+      if (errUrl) {
+        setSyncStatus("<b>Diagnóstico:</b> " + errUrl, "error");
+        showToast("URL de Apps Script inválida.", "error");
         return;
       }
-      const pending = records.filter(r => !r.synced);
+      setSyncStatus("Probando conexión real con Google Apps Script...", "info");
+      try {
+        const res = await fetch(url, { method: "GET", redirect: "follow" });
+        const raw = await res.text();
+        if (raw.trim().startsWith("<")) {
+          setSyncStatus(
+            "<b>Google devolvió una página HTML en vez de JSON</b> (HTTP " + res.status + "). " +
+            "Causa más común: en Apps Script → Implementar → Administrar implementaciones, <b>Quién tiene acceso</b> no está en <b>Cualquier usuario</b> (o falta autorizar permisos de Drive/Sheets).",
+            "error"
+          );
+          showToast("Revisá permisos de Apps Script.", "error");
+          return;
+        }
+        const data = JSON.parse(raw);
+        if (data.ok === false) {
+          setSyncStatus("<b>Error devuelto por Apps Script:</b> " + (data.error || "Desconocido"), "error");
+          showToast("Apps Script reportó un error.", "error");
+          return;
+        }
+        const count = Array.isArray(data.records) ? data.records.length : 0;
+        setSyncStatus(
+          "<b>Conexión REAL verificada (OK)</b> · HTTP " + res.status + " · Registros en Sheets: <b>" + count + "</b>.<br/>" +
+          "En Google Drive buscá la carpeta: <b>SEDES_Inspecciones_Evidencias</b> → Gestion_AAAA → MM_Mes.",
+          "ok"
+        );
+        showToast("Conexión verificada correctamente.");
+      } catch (err) {
+        setSyncStatus(
+          "<b>No se pudo leer la respuesta de Google Apps Script.</b><br/>" +
+          "Detalle: " + (err && err.message ? err.message : String(err)) +
+          "<br/>Verificá tu internet, que la URL termine en <b>/exec</b> y que en Apps Script el acceso sea <b>Cualquier usuario</b>.",
+          "error"
+        );
+        showToast("Error al diagnosticar Drive/Sheets.", "error");
+      }
+    }
+
+    async function syncToGoogleSheets(forceAll = false) {
+      const url = (document.getElementById("sync-webhook-url").value || settings.webhookUrl || "").trim();
+      const errUrl = validateAppsScriptUrl(url);
+      if (errUrl) {
+        setSyncStatus("<b>No se envió:</b> " + errUrl, "error");
+        showToast("Revisá la URL de Apps Script.", "error");
+        return;
+      }
+      const pending = forceAll ? [...records] : records.filter(r => !r.synced);
       if (!pending.length) {
-        statusEl.textContent = "Todas las inspecciones ya están sincronizadas en Drive y Sheets.";
+        setSyncStatus("No hay actas pendientes. Si en Drive no aparece nada (por el envío silencioso anterior), tocá <b>Reenviar todas las actas</b>.", "info");
         showToast("No hay registros pendientes.", "info");
         return;
       }
-      statusEl.textContent = `Subiendo ${pending.length} acta(s) y sus fotos selladas a Drive/Sheets...`;
+      setSyncStatus(`Enviando ${pending.length} acta(s) y esperando confirmación REAL de Google Drive/Sheets...`, "info");
       try {
         const payloadRecords = pending.map(rec => {
           const prevRec = currentRecord;
@@ -2664,18 +2823,48 @@ function revisarPlazosDiarios() {
           currentRecord = prevRec;
           return { ...rec, officialHtml };
         });
-        await fetch(url, {
+        const res = await fetch(url, {
           method: "POST",
-          mode: "no-cors",
+          redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ records: payloadRecords })
         });
+        const raw = await res.text();
+        if (raw.trim().startsWith("<")) {
+          setSyncStatus(
+            "<b>NO se guardó en Drive/Sheets</b> (Google devolvió HTML en lugar de JSON, HTTP " + res.status + ").<br/>" +
+            "Las actas siguen como <b>pendientes</b> en tu celular. Verificá en Apps Script: <b>Implementar → Administrar implementaciones → Quién tiene acceso: Cualquier usuario</b> y mirá <b>Ejecuciones</b> si hay un error en rojo.",
+            "error"
+          );
+          showToast("Google rechazó la subida. Ver diagnóstico.", "error");
+          return;
+        }
+        const data = JSON.parse(raw);
+        if (!res.ok || data.ok === false) {
+          setSyncStatus(
+            "<b>NO se guardó en Drive/Sheets.</b> Error real de Apps Script: " + (data.error || ("HTTP " + res.status)) +
+            "<br/>Las actas siguen guardadas localmente sin perderse.",
+            "error"
+          );
+          showToast("Error real de Apps Script.", "error");
+          return;
+        }
         pending.forEach(r => { r.synced = true; });
         await persistAllRecords();
-        statusEl.textContent = `Se subieron ${pending.length} acta(s) y sus fotos a Drive/Sheets (${getNowTime()}).`;
-        showToast("Actas y fotos enviadas a Google Drive y Sheets.");
+        const folderName = data.rootFolderName || "SEDES_Inspecciones_Evidencias";
+        const folderLink = data.rootFolderUrl ? ` <a href="${data.rootFolderUrl}" target="_blank" rel="noopener" class="underline font-bold">Abrir carpeta en Drive</a>` : "";
+        setSyncStatus(
+          `<b>Confirmado por Google Drive y Sheets (${getNowTime()}):</b> ${data.count || pending.length} acta(s) guardada(s) en la carpeta <b>${folderName}</b>.` + folderLink,
+          "ok"
+        );
+        showToast("Guardado REAL confirmado en Drive y Sheets.");
       } catch (err) {
-        statusEl.textContent = "No se pudo conectar con Apps Script. Verificá conexión o URL.";
+        setSyncStatus(
+          "<b>NO se pudo confirmar el guardado en Drive/Sheets.</b><br/>" +
+          "Detalle técnico: " + (err && err.message ? err.message : String(err)) +
+          "<br/>Si ves 'Failed to fetch', revisá que la implementación de Apps Script permita acceso a <b>Cualquier usuario</b> o que no haya bloqueo de red/tamaño de fotos.",
+          "error"
+        );
         showToast("Error de conexión al sincronizar.", "error");
       }
     }
@@ -3049,15 +3238,25 @@ function revisarPlazosDiarios() {
         const fileName = `Informe_SEDES_${periodLabel}_${today}.pdf`;
         showToast("Guardando Informe PDF con gráficos en Google Drive...", "info");
         try {
-          await fetch(url, {
+          const res = await fetch(url, {
             method: "POST",
-            mode: "no-cors",
+            redirect: "follow",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ type: "report", year, periodLabel, fileName, reportHtml })
           });
-          showToast(`Informe enviado a Drive (Gestion_${year} / Informes_Ejecutivos).`);
+          const raw = await res.text();
+          if (raw.trim().startsWith("<")) {
+            showToast("Google devolvió HTML (revisá permiso 'Cualquier usuario' en Apps Script).", "error");
+            return;
+          }
+          const data = JSON.parse(raw);
+          if (!res.ok || data.ok === false) {
+            showToast("Error al guardar informe: " + (data.error || ("HTTP " + res.status)), "error");
+            return;
+          }
+          showToast(`Informe PDF confirmado en Drive (SEDES_Inspecciones_Evidencias / Gestion_${year} / Informes_Ejecutivos).`);
         } catch (err) {
-          showToast("No se pudo conectar con Google Drive. Verificá tu conexión y la URL del script.", "error");
+          showToast("No se pudo confirmar en Google Drive: " + (err && err.message ? err.message : "Error de red"), "error");
         }
       });
 
@@ -3149,12 +3348,13 @@ function revisarPlazosDiarios() {
         }
         showToast("Generando archivo PDF para iPhone/iPad...", "info");
         try {
+          const chosenSize = (document.getElementById("print-page-size") && document.getElementById("print-page-size").value) || "legal";
           const opt = {
-            margin: [8, 8, 8, 8],
+            margin: [3, 5, 4, 5],
             filename: fileName,
             image: { type: "jpeg", quality: 0.96 },
             html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
-            jsPDF: { unit: "mm", format: "letter", orientation: "portrait" }
+            jsPDF: { unit: "mm", format: chosenSize, orientation: "portrait" }
           };
           const pdfBlob = await html2pdf().set(opt).from(el).outputPdf("blob");
           const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
@@ -3282,8 +3482,26 @@ function revisarPlazosDiarios() {
         safeSaveLS(SETTINGS_KEY, settings);
         showToast("URL de Google Drive/Sheets guardada.");
       });
-      document.getElementById("btn-sync-sheets").addEventListener("click", syncToGoogleSheets);
+      document.getElementById("btn-sync-sheets").addEventListener("click", () => syncToGoogleSheets(false));
       document.getElementById("btn-pull-sheets").addEventListener("click", pullFromGoogleSheets);
+      document.getElementById("btn-test-drive").addEventListener("click", testDriveConnection);
+      document.getElementById("btn-resync-all").addEventListener("click", () => syncToGoogleSheets(true));
+      const pageSizeSel = document.getElementById("print-page-size");
+      if (pageSizeSel) {
+        const applyPrintPageSize = () => {
+          const val = pageSizeSel.value || "legal";
+          let st = document.getElementById("dynamic-print-page-size");
+          if (!st) {
+            st = document.createElement("style");
+            st.id = "dynamic-print-page-size";
+            document.head.appendChild(st);
+          }
+          st.textContent = `@page { size: ${val} portrait; margin: 3.5mm 6mm; }`;
+          document.body.classList.toggle("print-compact-letter", val === "letter");
+        };
+        pageSizeSel.addEventListener("change", applyPrintPageSize);
+        applyPrintPageSize();
+      }
       document.getElementById("btn-copy-apps-script").addEventListener("click", () => {
         copyTextToClipboard(APPS_SCRIPT_CODE, "Código completo de Apps Script (Drive + Sheets + Alertas) copiado.");
       });
